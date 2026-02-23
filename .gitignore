@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Large/private/generated artifacts
+pk.key
+kzg.srs
+input.json
+witness.json
+proof.json
