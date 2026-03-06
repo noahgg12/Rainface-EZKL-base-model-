@@ -46,15 +46,28 @@ python generate_keys.py
 - `pk.key` (Proving Key - **Keep this safe and private!**)
 - `kzg.srs` (Trusted setup file)
 
-### Step 3: Register on Rainface
-Go to the Rainface Model Registry and upload these 3 generated files:
+### Step 3: Generate Your First Proof
+Before registering, you need to generate one sample proof to prove your model works.
+
+Run the prediction script once:
+```bash
+python rainface_predict.py
+```
+**This generates:** `proof.json`
+
+### Step 4: Register on Rainface
+Go to the Rainface Model Registry ("Share Your ZKML Model"). Here you will upload the four cryptographic verification files to lock in your identity:
+
 1. `vk.key`
 2. `settings.json`
-3. `network.onnx`
+3. `proof.json`
+4. `kzg.srs`
+
+*(Note: ZKML verification doesn't require uploading your ONNX model or weights. Your model stays private!)*
 
 ## Phase 2: Daily Loop
 
-Every day, you need to generate a prediction and a Zero-Knowledge proof of that prediction to submit to the Daily Arena.
+Every day, you need to generate a new prediction and a Zero-Knowledge proof of that prediction to submit to the Daily Arena.
 
 Run the daily prediction script:
 ```bash
