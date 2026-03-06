@@ -1,70 +1,70 @@
-# Rainface EZKL Base Model
+# Rainface Plug-and-Play Base Model
 
-Train a local Bitcoin LSTM model, compile it with EZKL, and generate daily ZK proofs for Rainface.
+Welcome to the base model template for [Rainface.finance](https://rainface.finance). This repository provides everything you need to start making Zero-Knowledge Machine Learning (ZKML) Bitcoin predictions.
 
-## Included Files
-
-- `rainface_setup.py`: one-time setup (train + export ONNX)
-- `rainface_predict.py`: daily prediction + witness/proof generation + proof verification
-- `network.onnx`: exported model
-- `network.ezkl`: compiled EZKL circuit
-- `settings.json`: EZKL circuit settings
-- `vk.key`: EZKL verification key
-- `normalization.json`: normalization stats used for inference
+**How it works:** You will clone this repository, run the setup scripts to train your own local LSTM model, and generate your own unique cryptographic keys. Once generated, you'll register your model on Rainface and run the daily prediction script to submit proofs.
 
 ## Prerequisites
 
-- Python 3.10+
-- `pip install torch onnx onnxscript ezkl numpy requests`
+You need Python 3.10+ installed on your machine.
 
-## Optional API Key
+Install the required libraries:
 
-If you have a CoinGecko demo key, set:
+```bash
+pip install torch onnx onnxscript ezkl numpy requests
+```
 
+## Phase 1: One-Time Setup
+
+You must run this setup phase once to create your model architecture and establish your cryptographic identity for Rainface.
+
+### Step 1: Train Your Model
+We provide a script that fetches the last 6 months of Bitcoin data via CoinGecko, trains an LSTM model, and exports it.
+
+*(Optional)* If you have a CoinGecko demo key, set it in your environment to avoid rate limits:
 ```bash
 export COINGECKO_API_KEY="your-key-here"
 ```
 
-If unset, requests are sent without the key.
-
-## One-Time Setup
-
+Run the training script:
 ```bash
 python rainface_setup.py
 ```
+**This generates:** `network.onnx` (your model) and `normalization.json`.
 
-## Daily Proof Flow
+### Step 2: Generate ZK Keys (EZKL)
+Next, you must compile your model into a ZK circuit and generate your Proving and Verification keys.
 
-`rainface_predict.py` expects these local files:
+Run the key generation script:
+```bash
+python generate_keys.py
+```
+**This generates:**
+- `settings.json` (Circuit settings)
+- `network.ezkl` (Compiled circuit)
+- `vk.key` (Verification Key)
+- `pk.key` (Proving Key - **Keep this safe and private!**)
+- `kzg.srs` (Trusted setup file)
 
-- `network.ezkl`
-- `settings.json`
-- `vk.key`
-- `pk.key` (kept local, not committed)
-- `normalization.json`
+### Step 3: Register on Rainface
+Go to the Rainface Model Registry and upload these 3 generated files:
+1. `vk.key`
+2. `settings.json`
+3. `network.onnx`
 
-Run daily:
+## Phase 2: Daily Loop
 
+Every day, you need to generate a prediction and a Zero-Knowledge proof of that prediction to submit to the Daily Arena.
+
+Run the daily prediction script:
 ```bash
 python rainface_predict.py
 ```
 
-Outputs:
+This script will seamlessly:
+1. Fetch the latest live market data
+2. Run your compiled model
+3. Output a `proof.json` file
+4. Print your prediction price to the terminal.
 
-- `proof.json`
-- console prediction price
-
-## Rainface Upload Checklist
-
-Model Registry:
-
-- `vk.key`
-- `settings.json`
-- `network.onnx`
-- sample `proof.json`
-- `kzg.srs`
-
-Daily Arena:
-
-- new `proof.json`
-- prediction price shown by `rainface_predict.py`
+Take the newly generated `proof.json` and your prediction price, and submit them to the Rainface Daily Arena!
