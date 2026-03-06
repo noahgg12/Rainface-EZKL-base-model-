@@ -1,8 +1,9 @@
 import ezkl
 import os
 import json
+import asyncio
 
-def main():
+async def main():
     settings_path = "settings.json"
     srs_path = "kzg.srs"
     onnx_path = "network.onnx"
@@ -17,11 +18,15 @@ def main():
         settings = json.load(f)
     print("Settings generated successfully")
 
-    # 2. Compile circuit
+    # 2. Get SRS
+    print("Getting SRS...")
+    await ezkl.get_srs(settings_path, None, srs_path)
+
+    # 3. Compile circuit
     print("Compiling circuit...")
     ezkl.compile_circuit(onnx_path, compiled_model_path, settings_path)
     
-    # 3. Setup (Generate vk.key and pk.key)
+    # 4. Setup (Generate vk.key and pk.key)
     print("Setting up ezkl (generating pk and vk)...")
     try:
         res = ezkl.setup(
@@ -35,4 +40,4 @@ def main():
         print(f"Failed to run setup: {e}")
 
 if __name__ == "__main__":
-    main()
+    asyncio.run(main())
